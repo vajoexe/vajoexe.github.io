@@ -52,6 +52,7 @@ document.querySelectorAll(".social-item").forEach((item) => {
     }
 
     if (!item.open) {
+      item.classList.remove("is-closing");
       item.open = true;
       description.classList.remove("is-hiding", "is-revealing");
       description.style.height = "0px";
@@ -75,6 +76,7 @@ document.querySelectorAll(".social-item").forEach((item) => {
       description.classList.add("is-hiding");
 
       closeTimer = window.setTimeout(() => {
+        item.classList.add("is-closing");
         description.style.height = `${description.scrollHeight}px`;
         requestAnimationFrame(() => { description.style.height = "0px"; });
         const finishClose = () => {
