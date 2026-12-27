@@ -63,6 +63,11 @@
     }
   }
 
+  // pointerover supplies coordinates when the pointer enters the newly loaded
+  // document, including cases where it was already physically stationary
+  // over the page during a reload. Browsers do not expose a general API for
+  // querying the current pointer coordinates without a pointer event.
+  document.documentElement.addEventListener("pointerover", updatePointer, { passive: true });
   window.addEventListener("pointermove", updatePointer, { passive: true });
   document.documentElement.addEventListener("pointerleave", resetPointer);
   window.addEventListener("blur", resetPointer);
