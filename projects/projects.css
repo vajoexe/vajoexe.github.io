@@ -16,5 +16,5 @@
 .project-description.is-hiding .project-char{animation:project-character-in var(--char-duration,260ms) cubic-bezier(.2,.75,.25,1) reverse both;animation-delay:var(--char-hide-delay,0ms)}
 @keyframes project-character-in{from{opacity:0;transform:translateY(-.45em)}to{opacity:1;transform:translateY(0)}}
 .project-heading:focus-visible{outline:2px solid rgba(255,255,255,.55);outline-offset:3px;border-radius:4px}
-@media(max-width:450px){.projects-title-divider{margin-top:14px}.project-heading{padding:16px 2px}.project-title{font-size:17px}.project-description p{padding-right:28px;font-size:14px}.project-arrow{width:17px;height:17px;flex-basis:17px}}
+@media(max-width:450px){.projects-title-divider{margin-top:8px}.project-list{margin-top:10px}.project-heading{padding:16px 2px}.project-title{font-size:17px}.project-description p{padding-right:28px;font-size:14px}.project-arrow{width:17px;height:17px;flex-basis:17px}}
 @media(prefers-reduced-motion:reduce){.project-arrow,.project-description{transition:none}.project-description .project-char{opacity:1;transform:none;animation:none!important}}
