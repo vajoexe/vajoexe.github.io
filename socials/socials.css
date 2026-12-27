@@ -18,4 +18,5 @@
 @keyframes social-character-in{from{opacity:0;transform:translateY(-.45em)}to{opacity:1;transform:translateY(0)}}
 .social-heading:focus-visible{outline:2px solid rgba(255,255,255,.55);outline-offset:3px;border-radius:4px}
 @media(max-width:450px){.socials-title-divider{margin-top:8px}.social-list{margin-top:10px}.social-heading{padding:16px 2px}.social-title{font-size:17px}.social-description p{padding-right:28px;font-size:14px}.social-arrow{width:17px;height:17px;flex-basis:17px}}
+.social-item.is-closing .social-arrow{transform:rotate(0)}
 @media(prefers-reduced-motion:reduce){.social-arrow,.social-description{transition:none}.social-description .social-char{opacity:1;transform:none;animation:none!important}}
