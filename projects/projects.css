@@ -1,0 +1,128 @@
+/* Project list
+   The shared page frame, typography and background come from /style.css. */
+
+.project-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: 18px;
+}
+
+.project-item {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  color: #efefef;
+}
+
+.project-item:first-child {
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.project-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 4px;
+  cursor: pointer;
+  list-style: none;
+  color: #efefef;
+  text-align: left;
+  user-select: none;
+}
+
+.project-heading::-webkit-details-marker {
+  display: none;
+}
+
+.project-heading::marker {
+  content: "";
+}
+
+.project-title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.project-arrow {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: rotate(0deg);
+  transition: transform 260ms ease;
+}
+
+.project-item[open] .project-arrow {
+  transform: rotate(90deg);
+}
+
+.project-description {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 280ms ease;
+}
+
+.project-item[open] .project-description {
+  grid-template-rows: 1fr;
+}
+
+.project-description p {
+  min-height: 0;
+  overflow: hidden;
+  margin: 0;
+  padding: 0 40px 0 4px;
+  color: #d0d0d0;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.7;
+  opacity: 0;
+  transform: translateY(-5px);
+  transition:
+    opacity 220ms ease,
+    transform 280ms ease,
+    padding-bottom 280ms ease;
+}
+
+.project-item[open] .project-description p {
+  padding-bottom: 18px;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.project-heading:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.55);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+@media (max-width: 450px) {
+  .project-heading {
+    padding: 16px 2px;
+  }
+
+  .project-title {
+    font-size: 17px;
+  }
+
+  .project-description p {
+    padding-right: 28px;
+    font-size: 14px;
+  }
+
+  .project-item[open] .project-description p {
+    padding-bottom: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-arrow,
+  .project-description,
+  .project-description p {
+    transition: none;
+  }
+}
