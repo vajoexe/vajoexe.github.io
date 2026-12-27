@@ -213,7 +213,7 @@ body::before {
     min-height: 88px;
     padding: 18px 22px;
     align-items: center;
-    font-size: clamp(18px, 4vw, 22px);
+    font-size: clamp(27px, 6vw, 33px);
   }
 
 
