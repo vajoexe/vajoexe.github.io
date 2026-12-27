@@ -4,34 +4,39 @@ document.querySelectorAll(".project-item").forEach((item) => {
   const paragraph = description?.querySelector("p");
   if (!heading || !description || !paragraph) return;
 
-  // Keep descriptions as ordinary editable text in HTML. Whitespace is preserved
-  // while each character gets its own span for the staggered reveal.
+  // Keep the project description editable as plain text in the HTML.
+  // Each character (including spaces) receives its own animation span.
   const text = paragraph.textContent;
   paragraph.textContent = "";
   const characters = [...text];
   const count = characters.length;
 
-  // Longer descriptions get a progressively shorter timeline. The eased
-  // stagger packs later characters closer together, creating an acceleration.
-  const timeline = Math.max(420, 1180 / Math.pow(1 + count / 42, 0.42));
+  // Longer descriptions get a shorter stagger, with a gentle acceleration curve.
+  const staggerDuration = Math.max(300, 1050 / Math.pow(1 + count / 48, 0.48));
   const characterDuration = 260;
   const curve = (progress) => 1 - Math.pow(1 - progress, 2);
+  const revealDuration = count > 1
+    ? staggerDuration + characterDuration
+    : characterDuration;
 
   characters.forEach((character, index) => {
     const span = document.createElement("span");
     span.className = "project-char";
     span.textContent = character;
+
     const progress = count > 1 ? index / (count - 1) : 0;
-    const reverseProgress = count > 1 ? (count - 1 - index) / (count - 1) : 0;
-    span.style.setProperty("--char-delay", `${timeline * curve(progress)}ms`);
-    span.style.setProperty("--char-close-delay", `${timeline * curve(reverseProgress)}ms`);
+    const revealDelay = staggerDuration * curve(progress);
+    // Exact time-reversal of the reveal: last visible character exits first.
+    const hideDelay = Math.max(0, revealDuration - revealDelay - characterDuration);
+
+    span.style.setProperty("--char-reveal-delay", `${revealDelay}ms`);
+    span.style.setProperty("--char-hide-delay", `${hideDelay}ms`);
     span.style.setProperty("--char-duration", `${characterDuration}ms`);
     paragraph.appendChild(span);
   });
 
-  // Preserve actual spaces between the inline character spans.
   paragraph.style.whiteSpace = "pre-wrap";
-  description.style.setProperty("--expand-duration", `${timeline + characterDuration}ms`);
+  description.style.setProperty("--reveal-duration", `${revealDuration}ms`);
 
   let closeTimer;
   let transitionHandler;
@@ -39,6 +44,7 @@ document.querySelectorAll(".project-item").forEach((item) => {
   heading.addEventListener("click", (event) => {
     event.preventDefault();
     window.clearTimeout(closeTimer);
+
     if (transitionHandler) {
       description.removeEventListener("transitionend", transitionHandler);
       transitionHandler = null;
@@ -46,8 +52,7 @@ document.querySelectorAll(".project-item").forEach((item) => {
 
     if (!item.open) {
       item.open = true;
-      description.classList.remove("is-hiding");
-      description.classList.remove("is-revealing");
+      description.classList.remove("is-hiding", "is-revealing");
       description.style.height = "0px";
 
       requestAnimationFrame(() => {
@@ -64,18 +69,28 @@ document.querySelectorAll(".project-item").forEach((item) => {
       };
       description.addEventListener("transitionend", transitionHandler);
     } else {
+      // First reverse the character reveal. Keep the description and its
+      // divider in place until every character has disappeared.
       description.style.height = `${description.scrollHeight}px`;
       description.classList.remove("is-revealing");
+      void description.offsetWidth;
       description.classList.add("is-hiding");
-      requestAnimationFrame(() => {
-        description.style.height = "0px";
-      });
 
-      const duration = timeline + characterDuration + 40;
       closeTimer = window.setTimeout(() => {
-        item.open = false;
-        description.classList.remove("is-hiding");
-      }, duration);
+        description.style.height = `${description.scrollHeight}px`;
+        requestAnimationFrame(() => {
+          description.style.height = "0px";
+        });
+
+        transitionHandler = (transitionEvent) => {
+          if (transitionEvent.target !== description || transitionEvent.propertyName !== "height") return;
+          item.open = false;
+          description.classList.remove("is-hiding");
+          description.removeEventListener("transitionend", transitionHandler);
+          transitionHandler = null;
+        };
+        description.addEventListener("transitionend", transitionHandler);
+      }, revealDuration);
     }
   });
 });
