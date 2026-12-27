@@ -3,6 +3,8 @@
   if (!stage || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+  // Tilt is based on normalized pointer coordinates across the live rendered
+  // plane, so the same angular response is retained at every responsive size.
   const maxTilt = 2.2;
   const smoothing = 0.075;
   let targetX = 0;
@@ -10,13 +12,24 @@
   let currentX = 0;
   let currentY = 0;
   let frame = 0;
+  let planeWidth = stage.clientWidth;
+  let planeHeight = stage.clientHeight;
+
+  const resizeObserver = new ResizeObserver(() => {
+    planeWidth = stage.clientWidth;
+    planeHeight = stage.clientHeight;
+  });
+  resizeObserver.observe(stage);
 
   function updatePointer(event) {
     const bounds = stage.getBoundingClientRect();
-    const x = (event.clientX - bounds.left) / bounds.width;
-    const y = (event.clientY - bounds.top) / bounds.height;
-    targetY = (x - 0.5) * maxTilt * 2;
-    targetX = (0.5 - y) * maxTilt * 2;
+    const x = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
+    const y = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height));
+    // Keep the response proportional to the plane's current dimensions.
+    const normalizedX = (x * bounds.width) / Math.max(1, planeWidth);
+    const normalizedY = (y * bounds.height) / Math.max(1, planeHeight);
+    targetY = (normalizedX - 0.5) * maxTilt * 2;
+    targetX = (0.5 - normalizedY) * maxTilt * 2;
     if (!frame) frame = requestAnimationFrame(animate);
   }
 
