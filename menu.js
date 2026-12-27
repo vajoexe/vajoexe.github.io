@@ -3,36 +3,41 @@
   if (!stage || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  const maxTilt = 2.2;
-  const smoothing = 0.075;
+  // Track across the full viewport, rather than only while the pointer is
+  // directly over the menu. Read live viewport dimensions so the response
+  // automatically follows resizes, zoom/layout changes, and orientation changes.
+  const maxTilt = 5.5;
+  const smoothing = 0.085;
+  const edgePower = 1.65;
   let targetX = 0;
   let targetY = 0;
   let currentX = 0;
   let currentY = 0;
   let frame = 0;
-  let planeWidth = stage.clientWidth;
-  let planeHeight = stage.clientHeight;
+  let viewportWidth = document.documentElement.clientWidth;
+  let viewportHeight = document.documentElement.clientHeight;
 
-  // Track the actual CSS plane dimensions, not a fixed viewport measurement.
   const resizeObserver = new ResizeObserver(() => {
-    planeWidth = stage.clientWidth;
-    planeHeight = stage.clientHeight;
+    viewportWidth = document.documentElement.clientWidth;
+    viewportHeight = document.documentElement.clientHeight;
   });
-  resizeObserver.observe(stage);
+  resizeObserver.observe(document.documentElement);
 
-  const clamp = value => Math.max(-maxTilt, Math.min(maxTilt, value));
+  function edgeResponse(value) {
+    const magnitude = Math.min(1, Math.abs(value));
+    return Math.sign(value) * Math.pow(magnitude, edgePower);
+  }
 
   function updatePointer(event) {
-    const bounds = stage.getBoundingClientRect();
-    const centerX = bounds.left + bounds.width / 2;
-    const centerY = bounds.top + bounds.height / 2;
+    const halfWidth = Math.max(1, viewportWidth / 2);
+    const halfHeight = Math.max(1, viewportHeight / 2);
+    const normalizedX = (event.clientX - halfWidth) / halfWidth;
+    const normalizedY = (event.clientY - halfHeight) / halfHeight;
 
-    // Normalize pointer displacement by the live plane dimensions. The
-    // response therefore remains proportional as the menu resizes.
-    const normalizedX = (event.clientX - centerX) / Math.max(1, planeWidth);
-    const normalizedY = (event.clientY - centerY) / Math.max(1, planeHeight);
-    targetY = clamp(normalizedX * maxTilt * 2);
-    targetX = clamp(-normalizedY * maxTilt * 2);
+    // The response ramps up toward the viewport edges, with a stronger
+    // change in the outer area and a hard limit to keep the tilt controlled.
+    targetY = edgeResponse(normalizedX) * maxTilt;
+    targetX = -edgeResponse(normalizedY) * maxTilt;
 
     if (!frame) frame = requestAnimationFrame(animate);
   }
@@ -58,6 +63,11 @@
     }
   }
 
-  stage.addEventListener("pointermove", updatePointer);
-  stage.addEventListener("pointerleave", resetPointer);
+  window.addEventListener("pointermove", updatePointer, { passive: true });
+  document.documentElement.addEventListener("pointerleave", resetPointer);
+  window.addEventListener("blur", resetPointer);
+  window.addEventListener("resize", () => {
+    viewportWidth = document.documentElement.clientWidth;
+    viewportHeight = document.documentElement.clientHeight;
+  }, { passive: true });
 })();
