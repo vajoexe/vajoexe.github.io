@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/projects/projects.css">
 </head>
 <body>
   <div class="container">
@@ -16,7 +17,36 @@
     <p style="font-size:20px;font-weight:300;color:#efefef;font-style:italic">egging all over.</p>
     <div class="content">
       <h2>Projects</h2>
-      <h4>This section is a work in progress.</h4>
+
+      <div class="project-list">
+        <!--
+          To add a project, copy one complete <details class="project-item"> block.
+          Change only the text inside .project-title and .project-description.
+        -->
+        <details class="project-item">
+          <summary class="project-heading">
+            <span class="project-title">Project name</span>
+            <svg class="project-arrow" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </summary>
+          <div class="project-description">
+            <p>A short description of the project goes here. Explain what it is, what it does, or anything else you want visitors to know.</p>
+          </div>
+        </details>
+
+        <details class="project-item">
+          <summary class="project-heading">
+            <span class="project-title">Another project</span>
+            <svg class="project-arrow" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </summary>
+          <div class="project-description">
+            <p>Another short description. Duplicate this block whenever you want to add another project to the list.</p>
+          </div>
+        </details>
+      </div>
     </div>
     <div class="socials">
       <a href="https://www.youtube.com/@vajoexe" aria-label="YouTube"><img src="/icons/youtube.svg" alt="YouTube"></a>
