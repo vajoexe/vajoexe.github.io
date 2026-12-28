@@ -9,23 +9,31 @@ document.querySelectorAll(".social-item").forEach((item) => {
   const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) textNodes.push(walker.currentNode);
 
-  let totalCount = 0;
   textNodes.forEach((node) => {
-    const text = node.textContent;
     const fragment = document.createDocumentFragment();
-    [...text].forEach((character) => {
-      const span = document.createElement("span");
-      span.className = "social-char";
-      span.textContent = character;
-      fragment.appendChild(span);
-      totalCount++;
+    node.textContent.split(/(\\s+)/u).forEach((part) => {
+      if (!part) return;
+      if (/^\\s+$/u.test(part)) {
+        fragment.appendChild(document.createTextNode(part));
+        return;
+      }
+
+      const word = document.createElement("span");
+      word.className = "social-word";
+      [...part].forEach((character) => {
+        const span = document.createElement("span");
+        span.className = "social-char";
+        span.textContent = character;
+        fragment.appendChild(word);
+        word.appendChild(span);
+      });
     });
     node.replaceWith(fragment);
   });
 
   const characters = [...paragraph.querySelectorAll(".social-char")];
   const count = characters.length;
-  const staggerDuration = Math.max(300, 1050 / Math.pow(1 + count / 48, 0.48));
+  const staggerDuration = Math.min(1050, Math.max(700, 1050 / Math.pow(1 + count / 48, 0.48)));
   const characterDuration = 260;
   const curve = (progress) => 1 - Math.pow(1 - progress, 2);
   const revealDuration = count > 1 ? staggerDuration + characterDuration : characterDuration;
