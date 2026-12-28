@@ -1,4 +1,5 @@
 const posts = [
+    { title: "updates 5.", date: "28/12/2026", file: "posts/updates 5..md" },
     { title: "locked out.", date: "6/11/2026", file: "posts/locked out..md", images: "lockedout" },
     { title: "updates 4.", date: "6/11/2026", file: "posts/updates 4..md" },
     { title: "updates 3.", date: "25/9/2026", file: "posts/updates 3..md" },
