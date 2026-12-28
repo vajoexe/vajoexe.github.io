@@ -20,11 +20,11 @@ document.querySelectorAll(".social-item").forEach((item) => {
 
       const word = document.createElement("span");
       word.className = "social-word";
+      fragment.appendChild(word);
       [...part].forEach((character) => {
         const span = document.createElement("span");
         span.className = "social-char";
         span.textContent = character;
-        fragment.appendChild(word);
         word.appendChild(span);
       });
     });
