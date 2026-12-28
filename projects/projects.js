@@ -4,8 +4,8 @@ document.querySelectorAll(".project-item").forEach((item) => {
   const paragraph = description?.querySelector("p");
   if (!heading || !description || !paragraph) return;
 
-  // Animate text nodes in place so links and line breaks remain real HTML.
-  // This keeps project descriptions editable without stripping their markup.
+  // Animate text nodes in place while keeping spaces as normal whitespace.
+  // Each word is an unbreakable unit, so wrapping happens between words.
   const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
   const textNodes = [];
   while (walker.nextNode()) {
@@ -15,20 +15,31 @@ document.querySelectorAll(".project-item").forEach((item) => {
   const characters = [];
   textNodes.forEach((textNode) => {
     const fragment = document.createDocumentFragment();
-    [...textNode.textContent].forEach((character) => {
-      const span = document.createElement("span");
-      span.className = "project-char";
-      span.textContent = character;
-      characters.push(span);
-      fragment.appendChild(span);
+    textNode.textContent.split(/(\\s+)/u).forEach((part) => {
+      if (!part) return;
+      if (/^\\s+$/u.test(part)) {
+        fragment.appendChild(document.createTextNode(part));
+        return;
+      }
+
+      const word = document.createElement("span");
+      word.className = "project-word";
+      [...part].forEach((character) => {
+        const span = document.createElement("span");
+        span.className = "project-char";
+        span.textContent = character;
+        characters.push(span);
+        word.appendChild(span);
+      });
+      fragment.appendChild(word);
     });
     textNode.parentNode.replaceChild(fragment, textNode);
   });
 
   const count = characters.length;
 
-  // Longer descriptions get a shorter stagger, with a gentle acceleration curve.
-  const staggerDuration = Math.max(300, 1050 / Math.pow(1 + count / 48, 0.48));
+  // Keep the stagger in a readable range, even for long descriptions.
+  const staggerDuration = Math.min(1050, Math.max(700, 1050 / Math.pow(1 + count / 48, 0.48)));
   const characterDuration = 260;
   const curve = (progress) => 1 - Math.pow(1 - progress, 2);
   const revealDuration = count > 1
@@ -46,7 +57,6 @@ document.querySelectorAll(".project-item").forEach((item) => {
     span.style.setProperty("--char-duration", `${characterDuration}ms`);
   });
 
-  paragraph.style.whiteSpace = "pre-wrap";
   description.style.setProperty("--reveal-duration", `${revealDuration}ms`);
 
   let closeTimer;
