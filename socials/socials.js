@@ -42,56 +42,100 @@ document.querySelectorAll(".social-item").forEach((item) => {
   description.style.setProperty("--reveal-duration", `${revealDuration}ms`);
   let closeTimer;
   let transitionHandler;
+  let collapseFrame = 0;
+  let expandFrame = 0;
+  let phase = "closed";
+
+  const removeTransitionHandler = () => {
+    if (!transitionHandler) return;
+    description.removeEventListener("transitionend", transitionHandler);
+    transitionHandler = null;
+  };
+
+  const animateHeightToAuto = () => {
+    removeTransitionHandler();
+    transitionHandler = (transitionEvent) => {
+      if (transitionEvent.target !== description || transitionEvent.propertyName !== "height") return;
+      description.style.height = "auto";
+      removeTransitionHandler();
+      phase = "open";
+    };
+    description.addEventListener("transitionend", transitionHandler);
+  };
+
+  const finishClose = () => {
+    item.open = false;
+    item.classList.remove("is-reversing", "is-closing");
+    description.classList.remove("is-hiding", "is-revealing");
+    description.style.height = "0px";
+    phase = "closed";
+    removeTransitionHandler();
+  };
 
   heading.addEventListener("click", (event) => {
     event.preventDefault();
     window.clearTimeout(closeTimer);
-    if (transitionHandler) {
-      description.removeEventListener("transitionend", transitionHandler);
-      transitionHandler = null;
+    cancelAnimationFrame(collapseFrame);
+    cancelAnimationFrame(expandFrame);
+    removeTransitionHandler();
+
+    // A click during either half of closing reverses the close in place.
+    if (phase === "reversing" || phase === "collapsing") {
+      const currentHeight = description.getBoundingClientRect().height;
+      description.style.height = `${currentHeight}px`;
+      item.classList.remove("is-closing", "is-reversing");
+      description.classList.remove("is-hiding", "is-revealing");
+      void description.offsetWidth;
+      description.classList.add("is-revealing");
+      phase = "opening";
+      description.style.height = `${description.scrollHeight}px`;
+      animateHeightToAuto();
+      return;
     }
 
-    if (!item.open) {
-      item.classList.remove("is-closing");
+    if (phase === "closed" || !item.open) {
+      item.classList.remove("is-closing", "is-reversing");
       item.open = true;
       description.classList.remove("is-hiding", "is-revealing");
       description.style.height = "0px";
-      requestAnimationFrame(() => {
+      phase = "opening";
+
+      expandFrame = requestAnimationFrame(() => {
         description.style.height = `${description.scrollHeight}px`;
         void description.offsetWidth;
         description.classList.add("is-revealing");
       });
+      animateHeightToAuto();
+      return;
+    }
+
+    // Start the reverse character animation while keeping the panel expanded.
+    phase = "reversing";
+    item.classList.add("is-reversing");
+    description.style.height = `${description.scrollHeight}px`;
+    description.classList.remove("is-revealing");
+    void description.offsetWidth;
+    description.classList.add("is-hiding");
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    closeTimer = window.setTimeout(() => {
+      phase = "collapsing";
+      item.classList.add("is-closing");
+      description.style.height = `${description.getBoundingClientRect().height}px`;
+      collapseFrame = requestAnimationFrame(() => {
+        description.style.height = "0px";
+      });
+
+      if (reducedMotion) {
+        finishClose();
+        return;
+      }
 
       transitionHandler = (transitionEvent) => {
         if (transitionEvent.target !== description || transitionEvent.propertyName !== "height") return;
-        description.style.height = "auto";
-        description.removeEventListener("transitionend", transitionHandler);
-        transitionHandler = null;
+        finishClose();
       };
       description.addEventListener("transitionend", transitionHandler);
-    } else {
-      description.style.height = `${description.scrollHeight}px`;
-      description.classList.remove("is-revealing");
-      void description.offsetWidth;
-      description.classList.add("is-hiding");
-
-      closeTimer = window.setTimeout(() => {
-        item.classList.add("is-closing");
-        description.style.height = `${description.scrollHeight}px`;
-        requestAnimationFrame(() => { description.style.height = "0px"; });
-        const finishClose = () => {
-          item.open = false;
-          description.classList.remove("is-hiding");
-          if (transitionHandler) description.removeEventListener("transitionend", transitionHandler);
-          transitionHandler = null;
-        };
-        transitionHandler = (transitionEvent) => {
-          if (transitionEvent.target !== description || transitionEvent.propertyName !== "height") return;
-          finishClose();
-        };
-        description.addEventListener("transitionend", transitionHandler);
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) finishClose();
-      }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : revealDuration);
-    }
+    }, reducedMotion ? 0 : revealDuration);
   });
 });
