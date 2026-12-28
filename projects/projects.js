@@ -4,11 +4,27 @@ document.querySelectorAll(".project-item").forEach((item) => {
   const paragraph = description?.querySelector("p");
   if (!heading || !description || !paragraph) return;
 
-  // Keep the project description editable as plain text in the HTML.
-  // Each character (including spaces) receives its own animation span.
-  const text = paragraph.textContent;
-  paragraph.textContent = "";
-  const characters = [...text];
+  // Animate text nodes in place so links and line breaks remain real HTML.
+  // This keeps project descriptions editable without stripping their markup.
+  const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
+  const textNodes = [];
+  while (walker.nextNode()) {
+    if (walker.currentNode.textContent.length) textNodes.push(walker.currentNode);
+  }
+
+  const characters = [];
+  textNodes.forEach((textNode) => {
+    const fragment = document.createDocumentFragment();
+    [...textNode.textContent].forEach((character) => {
+      const span = document.createElement("span");
+      span.className = "project-char";
+      span.textContent = character;
+      characters.push(span);
+      fragment.appendChild(span);
+    });
+    textNode.parentNode.replaceChild(fragment, textNode);
+  });
+
   const count = characters.length;
 
   // Longer descriptions get a shorter stagger, with a gentle acceleration curve.
@@ -19,11 +35,7 @@ document.querySelectorAll(".project-item").forEach((item) => {
     ? staggerDuration + characterDuration
     : characterDuration;
 
-  characters.forEach((character, index) => {
-    const span = document.createElement("span");
-    span.className = "project-char";
-    span.textContent = character;
-
+  characters.forEach((span, index) => {
     const progress = count > 1 ? index / (count - 1) : 0;
     const revealDelay = staggerDuration * curve(progress);
     // Exact time-reversal of the reveal: last visible character exits first.
@@ -32,7 +44,6 @@ document.querySelectorAll(".project-item").forEach((item) => {
     span.style.setProperty("--char-reveal-delay", `${revealDelay}ms`);
     span.style.setProperty("--char-hide-delay", `${hideDelay}ms`);
     span.style.setProperty("--char-duration", `${characterDuration}ms`);
-    paragraph.appendChild(span);
   });
 
   paragraph.style.whiteSpace = "pre-wrap";
