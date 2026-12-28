@@ -10,8 +10,9 @@
 .social-arrow{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transform:rotate(0);transform-origin:center;transition:transform 320ms cubic-bezier(.2,.75,.25,1)}
 .social-item[open] .social-arrow{transform:rotate(90deg)}
 .social-description{height:0;overflow:hidden;transition:height var(--reveal-duration,700ms) cubic-bezier(.22,.75,.25,1);will-change:height}
-.social-description p{margin:0;padding:0 40px 18px 4px;color:#d0d0d0;font-size:15px;font-weight:400;line-height:1.7;white-space:pre-wrap}
+.social-description p{margin:0;padding:0 40px 18px 4px;color:#d0d0d0;font-size:15px;font-weight:400;line-height:1.7;white-space:normal}
 .social-description a,.social-description a:visited{color:#d0d0d0}
+.social-description .social-word{display:inline-block;white-space:nowrap}
 .social-description .social-char{display:inline-block;opacity:0;transform:translateY(-.45em)}
 .social-description.is-revealing .social-char{animation:social-character-in var(--char-duration,260ms) cubic-bezier(.2,.75,.25,1) both;animation-delay:var(--char-reveal-delay,0ms)}
 .social-description.is-hiding .social-char{animation:social-character-in var(--char-duration,260ms) cubic-bezier(.2,.75,.25,1) reverse both;animation-delay:var(--char-hide-delay,0ms)}
