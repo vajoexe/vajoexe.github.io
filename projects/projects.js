@@ -15,9 +15,9 @@ document.querySelectorAll(".project-item").forEach((item) => {
   const characters = [];
   textNodes.forEach((textNode) => {
     const fragment = document.createDocumentFragment();
-    textNode.textContent.split(/(\\s+)/u).forEach((part) => {
+    textNode.textContent.split(/(\s+)/u).forEach((part) => {
       if (!part) return;
-      if (/^\\s+$/u.test(part)) {
+      if (/^\s+$/u.test(part)) {
         fragment.appendChild(document.createTextNode(part));
         return;
       }
