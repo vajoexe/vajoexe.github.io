@@ -10,6 +10,14 @@ noise.style.height = "100%";
 noise.style.pointerEvents = "none";
 noise.style.zIndex = "0";
 
+// Keep the frequently updated grain surface on its own compositor layer.
+// The blog's canvas covers the entire glass panel, unlike the small per-button
+// canvases on the main menu; promoting it avoids needlessly repainting the
+// panel's other contents when only the noise pixels change.
+noise.style.transform = "translate3d(0, 0, 0)";
+noise.style.willChange = "transform";
+noise.style.backfaceVisibility = "hidden";
+
 container.appendChild(noise);
 
 function resize() {
