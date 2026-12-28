@@ -45,6 +45,7 @@ document.querySelectorAll(".social-item").forEach((item) => {
   let collapseFrame = 0;
   let expandFrame = 0;
   let phase = "closed";
+  let operation = 0;
 
   const removeTransitionHandler = () => {
     if (!transitionHandler) return;
@@ -52,9 +53,10 @@ document.querySelectorAll(".social-item").forEach((item) => {
     transitionHandler = null;
   };
 
-  const animateHeightToAuto = () => {
+  const animateHeightToAuto = (operationId) => {
     removeTransitionHandler();
     transitionHandler = (transitionEvent) => {
+      if (operationId !== operation || phase !== "opening") return;
       if (transitionEvent.target !== description || transitionEvent.propertyName !== "height") return;
       description.style.height = "auto";
       removeTransitionHandler();
@@ -63,7 +65,8 @@ document.querySelectorAll(".social-item").forEach((item) => {
     description.addEventListener("transitionend", transitionHandler);
   };
 
-  const finishClose = () => {
+  const finishClose = (operationId) => {
+    if (operationId !== operation || phase !== "collapsing") return;
     item.open = false;
     item.classList.remove("is-reversing", "is-closing");
     description.classList.remove("is-hiding", "is-revealing");
@@ -74,9 +77,13 @@ document.querySelectorAll(".social-item").forEach((item) => {
 
   heading.addEventListener("click", (event) => {
     event.preventDefault();
+    const operationId = ++operation;
     window.clearTimeout(closeTimer);
-    cancelAnimationFrame(collapseFrame);
-    cancelAnimationFrame(expandFrame);
+    closeTimer = null;
+    if (collapseFrame) cancelAnimationFrame(collapseFrame);
+    if (expandFrame) cancelAnimationFrame(expandFrame);
+    collapseFrame = 0;
+    expandFrame = 0;
     removeTransitionHandler();
 
     // A click during either half of closing reverses the close in place.
@@ -89,7 +96,7 @@ document.querySelectorAll(".social-item").forEach((item) => {
       description.classList.add("is-revealing");
       phase = "opening";
       description.style.height = `${description.scrollHeight}px`;
-      animateHeightToAuto();
+      animateHeightToAuto(operationId);
       return;
     }
 
@@ -101,11 +108,13 @@ document.querySelectorAll(".social-item").forEach((item) => {
       phase = "opening";
 
       expandFrame = requestAnimationFrame(() => {
+        if (operationId !== operation || phase !== "opening") return;
+        expandFrame = 0;
         description.style.height = `${description.scrollHeight}px`;
         void description.offsetWidth;
         description.classList.add("is-revealing");
       });
-      animateHeightToAuto();
+      animateHeightToAuto(operationId);
       return;
     }
 
@@ -119,21 +128,26 @@ document.querySelectorAll(".social-item").forEach((item) => {
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     closeTimer = window.setTimeout(() => {
+      if (operationId !== operation || phase !== "reversing") return;
+      closeTimer = null;
       phase = "collapsing";
       item.classList.add("is-closing");
       description.style.height = `${description.getBoundingClientRect().height}px`;
       collapseFrame = requestAnimationFrame(() => {
+        if (operationId !== operation || phase !== "collapsing") return;
+        collapseFrame = 0;
         description.style.height = "0px";
       });
 
       if (reducedMotion) {
-        finishClose();
+        finishClose(operationId);
         return;
       }
 
       transitionHandler = (transitionEvent) => {
+        if (operationId !== operation || phase !== "collapsing") return;
         if (transitionEvent.target !== description || transitionEvent.propertyName !== "height") return;
-        finishClose();
+        finishClose(operationId);
       };
       description.addEventListener("transitionend", transitionHandler);
     }, reducedMotion ? 0 : revealDuration);
