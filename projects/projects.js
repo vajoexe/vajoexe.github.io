@@ -40,6 +40,8 @@ document.querySelectorAll(".project-item").forEach((item) => {
 
   let closeTimer;
   let transitionHandler;
+  let animationEndTarget;
+  let animationEndHandler;
   let collapseFrame = 0;
   let expandFrame = 0;
   let phase = "closed";
@@ -49,6 +51,38 @@ document.querySelectorAll(".project-item").forEach((item) => {
     if (!transitionHandler) return;
     description.removeEventListener("transitionend", transitionHandler);
     transitionHandler = null;
+  };
+
+  const removeAnimationEndHandler = () => {
+    if (!animationEndTarget || !animationEndHandler) return;
+    animationEndTarget.removeEventListener("animationend", animationEndHandler);
+    animationEndTarget = null;
+    animationEndHandler = null;
+  };
+
+  const startCollapse = (operationId) => {
+    if (operationId !== operation || phase !== "reversing") return;
+    closeTimer = null;
+    phase = "collapsing";
+    item.classList.add("is-closing");
+    description.style.height = `${description.getBoundingClientRect().height}px`;
+    collapseFrame = requestAnimationFrame(() => {
+      if (operationId !== operation || phase !== "collapsing") return;
+      collapseFrame = 0;
+      description.style.height = "0px";
+    });
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      finishClose(operationId);
+      return;
+    }
+
+    transitionHandler = (transitionEvent) => {
+      if (operationId !== operation || phase !== "collapsing") return;
+      if (transitionEvent.target !== description || transitionEvent.propertyName !== "height") return;
+      finishClose(operationId);
+    };
+    description.addEventListener("transitionend", transitionHandler);
   };
 
   const animateHeightToAuto = (operationId) => {
@@ -71,6 +105,7 @@ document.querySelectorAll(".project-item").forEach((item) => {
     description.style.height = "0px";
     phase = "closed";
     removeTransitionHandler();
+    removeAnimationEndHandler();
   };
 
   heading.addEventListener("click", (event) => {
@@ -78,6 +113,7 @@ document.querySelectorAll(".project-item").forEach((item) => {
     const operationId = ++operation;
     window.clearTimeout(closeTimer);
     closeTimer = null;
+    removeAnimationEndHandler();
     if (collapseFrame) cancelAnimationFrame(collapseFrame);
     if (expandFrame) cancelAnimationFrame(expandFrame);
     collapseFrame = 0;
@@ -125,29 +161,20 @@ document.querySelectorAll(".project-item").forEach((item) => {
     description.classList.add("is-hiding");
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    closeTimer = window.setTimeout(() => {
-      if (operationId !== operation || phase !== "reversing") return;
-      closeTimer = null;
-      phase = "collapsing";
-      item.classList.add("is-closing");
-      description.style.height = `${description.getBoundingClientRect().height}px`;
-      collapseFrame = requestAnimationFrame(() => {
-        if (operationId !== operation || phase !== "collapsing") return;
-        collapseFrame = 0;
-        description.style.height = "0px";
-      });
-
-      if (reducedMotion) {
-        finishClose(operationId);
-        return;
-      }
-
-      transitionHandler = (transitionEvent) => {
-        if (operationId !== operation || phase !== "collapsing") return;
-        if (transitionEvent.target !== description || transitionEvent.propertyName !== "height") return;
-        finishClose(operationId);
+    if (reducedMotion || !characters.length) {
+      closeTimer = window.setTimeout(() => startCollapse(operationId), 0);
+    } else {
+      // The first character has the longest reverse delay, so its animationend
+      // marks the actual end of the complete staggered text-out sequence.
+      animationEndTarget = characters[0];
+      animationEndHandler = (animationEvent) => {
+        if (operationId !== operation || phase !== "reversing") return;
+        if (animationEvent.target !== animationEndTarget ||
+            animationEvent.animationName !== "project-character-in") return;
+        removeAnimationEndHandler();
+        startCollapse(operationId);
       };
-      description.addEventListener("transitionend", transitionHandler);
-    }, reducedMotion ? 0 : revealDuration);
+      animationEndTarget.addEventListener("animationend", animationEndHandler);
+    }
   });
 });
