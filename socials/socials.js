@@ -11,9 +11,9 @@ document.querySelectorAll(".social-item").forEach((item) => {
 
   textNodes.forEach((node) => {
     const fragment = document.createDocumentFragment();
-    node.textContent.split(/(\\s+)/u).forEach((part) => {
+    node.textContent.split(/(\s+)/u).forEach((part) => {
       if (!part) return;
-      if (/^\\s+$/u.test(part)) {
+      if (/^\s+$/u.test(part)) {
         fragment.appendChild(document.createTextNode(part));
         return;
       }
